@@ -47,6 +47,9 @@ behaviour arrives with its story; a rule of the model, also with a test in `test
 - Lengths are fraction + pixels (`Length`); resolve them against the host size, never assume %.
 - A view is drawn for ITS width (`@container sc-view`), not for `usePhone(api)`: a side panel is
   narrow on a desktop too. `usePhone` decides what a view offers, not how it lays out.
+- A view is drawn inside `.sc-view` (`ViewHost`): a column that fills its surface and is the
+  `sc-view` container. Its direct children are flex items — they stack, do not shrink, and their
+  vertical margins do not collapse. A surface's look (a skin's drawer) never has to provide it.
 - A modal is a SURFACE (`modal:<host>`), not a component a view draws: one per host, gone with
   what its host shows (`settleModals` runs after every change). Never portal a view's own dialog
   to the body to block one panel: that blocks the whole workspace.

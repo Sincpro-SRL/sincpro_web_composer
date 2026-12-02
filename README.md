@@ -138,8 +138,15 @@ the desk is back as it was.
 
 A view that wants to know — to offer nothing that opens beside — asks `usePhone(api)`. How it is
 **drawn** at a width is its CSS: every view sits in a container named `sc-view` (the page, a panel,
-the peek, a modal), so `@container sc-view (width < 640px)` answers a narrow side panel on a
-desktop too, which a phone check would not.
+the peek, a modal, a skin's own drawer), so `@container sc-view (width < 640px)` answers a narrow
+side panel on a desktop too, which a phone check would not.
+
+**A view fills its surface.** That container is one element the composer owns, `.sc-view`: a
+column as tall as the surface, around whatever the view returns. Its children stack and keep
+their height, so a view's last child can stand at the foot of a short record
+(`margin-top: auto`) and stick to it while a long one scrolls (`position: sticky; bottom: 0`) —
+the floating actions of a record, a chat's input, a bar of totals — the same in every surface,
+with nothing to override in the composer's classes.
 
 From the app, around the workspace: `workspace.start(ref)` starts over from a menu (no
 breadcrumb behind, no peek, the panels stay), and `useSection(workspace, entries)` says which

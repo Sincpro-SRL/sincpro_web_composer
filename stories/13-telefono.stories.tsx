@@ -13,7 +13,7 @@ const meta: Meta = {
     docs: {
       description: {
         component:
-          "Cuando el espacio de trabajo es **angosto** (menos de 640 px, `phoneBelow`) es **una sola pantalla**: la página la ocupa toda; una **ventana** o un **panel lateral** se abren **como página**, con su miga para volver; un **selector** se abre como **hoja desde abajo**, para que el formulario siga ahí; el **vistazo** ocupa todo el ancho. Los paneles que ya estaban abiertos **esperan** en «También abiertos». Las vistas no cambian nada: lo decide el composer.\n\nSi una vista quiere saberlo —para no ofrecer «abrir al lado» donde nada se abre al lado— lo pregunta con `usePhone(api)`. Cómo se **dibuja** a un ancho lo decide su CSS con `@container sc-view`: la página, un panel, el vistazo y el modal son contenedores, y un panel lateral es angosto también en el escritorio.",
+          "Cuando el espacio de trabajo es **angosto** (menos de 640 px, `phoneBelow`) es **una sola pantalla**: la página la ocupa toda; una **ventana** o un **panel lateral** se abren **como página**, con su miga para volver; un **selector** se abre como **hoja desde abajo**, para que el formulario siga ahí; el **vistazo** ocupa todo el ancho. Los paneles que ya estaban abiertos **esperan** en «También abiertos». Las vistas no cambian nada: lo decide el composer.\n\nSi una vista quiere saberlo —para no ofrecer «abrir al lado» donde nada se abre al lado— lo pregunta con `usePhone(api)`. Cómo se **dibuja** a un ancho lo decide su CSS con `@container sc-view`: cada vista está en su `.sc-view` —en la página, un panel, el vistazo, el modal o el cajón de una piel—, y un panel lateral es angosto también en el escritorio.",
       },
     },
   },
