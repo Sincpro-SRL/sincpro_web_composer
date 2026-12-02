@@ -119,7 +119,23 @@ export type ViewHostProps = {
   fallback?: ReactNode;
 };
 
-function Host({ resource, registry, api, fallback }: ViewHostProps) {
+/**
+ * Every view is drawn inside one `.sc-view`, whatever surface holds it — the page, a panel, the
+ * peek, a modal, or a drawer a skin brings: a column that fills its surface and is the
+ * `sc-view` container. So a view's last child can stand at the foot of a short record
+ * (`margin-top: auto`) and stick to it while a long one scrolls (`position: sticky; bottom: 0`),
+ * and `@container sc-view` answers the same in all of them. One element the composer owns, not
+ * a rule per surface: a skin's own drawer gets it too.
+ */
+function Host(props: ViewHostProps) {
+  return (
+    <div className="sc-view">
+      <Body {...props} />
+    </div>
+  );
+}
+
+function Body({ resource, registry, api, fallback }: ViewHostProps) {
   const key = formatRef(resource);
   const spec = registry.resolve(resource);
   const Notice = useSkin().Notice ?? DefaultNotice;
