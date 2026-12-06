@@ -92,8 +92,8 @@ export function ModalWindow({ title, blur, size, phone, onClose, children }: Mod
   return (
     <div
       className="sc-modal-scrim"
-      {...(blur ? { "data-blur": "" } : {})}
-      {...(phone ? { "data-phone": "" } : {})}
+      data-blur={blur ? "" : undefined}
+      data-phone={phone ? "" : undefined}
     >
       <section
         ref={box}
@@ -167,13 +167,13 @@ export function ModalLayer({
   return (
     <div
       className="sc-modal-layer"
-      {...(style === undefined ? {} : { style })}
+      style={style}
       onPointerDownCapture={() => store.focusPanel(modalId(host))}
     >
       <Window
         title={api.titleOf(view)}
         blur={modal.blur}
-        {...(modal.size === undefined ? {} : { size: modal.size })}
+        size={modal.size}
         phone={phone}
         onClose={() => store.closeModal(host)}
       >

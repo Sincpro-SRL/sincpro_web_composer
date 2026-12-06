@@ -35,6 +35,16 @@ does not go in. This file is how to keep it.
 `play` and a11y, in the installed Chrome) — the same tests as «Run tests» in Storybook. A new
 behaviour arrives with its story; a rule of the model, also with a test in `tests/`.
 
+## Props
+
+- **An `undefined` prop is an absent prop.** Write `detail={item.detail}`, never
+  `{...(item.detail === undefined ? {} : { detail: item.detail })}`: no repository here turns
+  on `exactOptionalPropertyTypes`, destructuring defaults apply on `undefined`, and React Aria's
+  `mergeProps` keeps the other value when one is `undefined`. A spread also hides a prop the
+  component does not take — two were found that way (a `title` on React Aria's `Tag`, and a
+  `loadModel` the criteria builder dropped). A conditional spread is right only after a
+  `{...rest}` that can carry the same key, and in a DATA object read with `in`.
+
 ## Known traps
 
 - A view is keyed by its reference **without** `params`: a filter does not remount it, so

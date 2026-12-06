@@ -178,9 +178,9 @@ export function WorkspacePalette({
             aria-expanded
             aria-controls={listId}
             aria-autocomplete="list"
-            {...(active === undefined
-              ? {}
-              : { "aria-activedescendant": `${listId}-${active.id}` })}
+            aria-activedescendant={
+              active === undefined ? undefined : `${listId}-${active.id}`
+            }
             value={query}
             placeholder={copy.placeholder}
             onChange={(e) => {
