@@ -71,6 +71,8 @@ export {
 export { ComposerStyles } from "@sincpro/web-composer/shell/styles";
 export {
   type OnViewError,
+  useView,
+  useViewOrNull,
   type ViewErrorAbout,
   ViewErrorProvider,
   ViewHost,

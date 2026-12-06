@@ -255,6 +255,19 @@ export function Entries({ api }: ViewProps) {
 }
 ```
 
+A component inside a view reads the same two with `useView()`, instead of having them handed down
+through every layer in between. Outside a view it throws; `useViewOrNull()` returns `null`, for a
+component that also works alone:
+
+```tsx
+import { useView } from "@sincpro/web-composer";
+
+function OpenItsCustomer({ id }: { id: string }) {
+  const { api } = useView();
+  return <button onClick={() => api.open(customerRef(id))}>Customer</button>;
+}
+```
+
 The Storybook in this repository is the long version: eleven accounting use cases — journal
 entries, journal items, bank reconciliation, a form with relations, an audit where the detail
 follows the selection, ⌘K, the keyboard, what happens when something fails, and your own
