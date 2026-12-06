@@ -6,6 +6,7 @@ import {
   type Registry,
   type ResourceRef,
   rootRef,
+  type ViewProps,
   type WorkspaceApi,
 } from "@sincpro/web-composer/domain/index";
 import { composerCopy } from "@sincpro/web-composer/shell/copy";
@@ -64,6 +65,35 @@ const ViewErrorContext = createContext<OnViewError | undefined>(undefined);
 
 /** `Composer onViewError` sets it for every view it hosts; a host of its own sets it here. */
 export const ViewErrorProvider = ViewErrorContext.Provider;
+
+const ViewContext = createContext<ViewProps | null>(null);
+
+/**
+ * The view being drawn: the reference it was opened with and the workspace's API, the same two
+ * props its root received. Any component inside it reads them here instead of having them handed
+ * down through every layer: a block that opens a related record, a figure that needs the surface.
+ *
+ *     function VerPago({ id }: { id: string }) {
+ *       const { api } = useView();
+ *       return <Button onClick={() => api.open(pagos.ref(id))}>Ver pago</Button>;
+ *     }
+ *
+ * Throws outside a view: a component that may live outside one reads `useViewOrNull()`.
+ */
+export function useView(): ViewProps {
+  const view = useContext(ViewContext);
+  if (view === null)
+    throw new Error(
+      "useView() is read inside a view the composer draws (ViewHost); outside one, use useViewOrNull()",
+    );
+  return view;
+}
+
+/** The view being drawn, or `null` outside one — for a component that also works alone, and
+ *  for a library that takes `api` / `resource` as props and falls back to the view's. */
+export function useViewOrNull(): ViewProps | null {
+  return useContext(ViewContext);
+}
 
 class ErrorBoundary extends Component<
   {
@@ -140,6 +170,8 @@ function Body({ resource, registry, api, fallback }: ViewHostProps) {
   const spec = registry.resolve(resource);
   const Notice = useSkin().Notice ?? DefaultNotice;
   const onError = useContext(ViewErrorContext);
+  // One object while the view keeps its reference and API: what reads it does not draw again.
+  const view = useMemo<ViewProps>(() => ({ resource, api }), [resource, api]);
 
   const View = useMemo(
     () => (spec === null ? null : lazy(async () => ({ default: await loadView(spec) }))),
@@ -162,7 +194,9 @@ function Body({ resource, registry, api, fallback }: ViewHostProps) {
           fallback ?? <p className="sc-loading">{composerCopy().view.loading(spec.domain)}</p>
         }
       >
-        <View key={formatRef(rootRef(resource))} resource={resource} api={api} />
+        <ViewContext.Provider value={view}>
+          <View key={formatRef(rootRef(resource))} resource={resource} api={api} />
+        </ViewContext.Provider>
       </Suspense>
     </ErrorBoundary>
   );
