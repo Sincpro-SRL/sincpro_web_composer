@@ -68,7 +68,7 @@ function Control({
       onClick={onClick}
       onPointerDown={(e) => e.stopPropagation()}
       className="sc-control"
-      {...(danger ? { "data-danger": "" } : {})}
+      data-danger={danger ? "" : undefined}
     >
       <Icon />
     </button>

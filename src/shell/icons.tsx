@@ -21,7 +21,7 @@ function glyph(paths: ReactNode) {
         strokeLinecap="round"
         strokeLinejoin="round"
         aria-hidden
-        {...(className === undefined ? {} : { className })}
+        className={className}
       >
         {paths}
       </svg>

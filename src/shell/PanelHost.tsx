@@ -372,7 +372,7 @@ export function PanelHost({
               rail={slot.rail}
               focused={workspace.focus === slot.id}
               maximized={workspace.maximized === slot.id}
-              {...(slot.floating ? {} : { dragId: slot.id })}
+              dragId={slot.floating ? undefined : slot.id}
               onMaximize={() => store.maximize(slot.id)}
               onFocus={() => store.focusPanel(slot.id)}
               onMoveStart={(e) => moveWindow(e, slot)}

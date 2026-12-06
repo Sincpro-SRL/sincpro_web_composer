@@ -269,7 +269,7 @@ export function Composer({
   const cameFrom = state.peekTrail.at(-1);
 
   const desk = (
-    <div ref={root} className="sc-root" {...(phone ? { "data-phone": "" } : {})}>
+    <div ref={root} className="sc-root" data-phone={phone ? "" : undefined}>
       {skin.styles ? <ComposerStyles /> : null}
       {state.page === null ? (
         <div className="sc-empty">{empty}</div>

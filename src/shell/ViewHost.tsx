@@ -40,7 +40,7 @@ import {
  *  else does. */
 function DefaultNotice({ heading, detail, bad = false }: NoticeProps) {
   return (
-    <div role="status" className="sc-notice" {...(bad ? { "data-tone": "bad" } : {})}>
+    <div role="status" className="sc-notice" data-tone={bad ? "bad" : undefined}>
       <strong>{heading}</strong>
       <code>{detail}</code>
     </div>
