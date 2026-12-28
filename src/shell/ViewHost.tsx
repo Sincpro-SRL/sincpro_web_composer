@@ -7,6 +7,7 @@ import {
   type ResourceRef,
   rootRef,
   type ViewProps,
+  type ViewSpec,
   type WorkspaceApi,
 } from "@sincpro/web-composer/domain/index";
 import { composerCopy } from "@sincpro/web-composer/shell/copy";
@@ -20,8 +21,10 @@ import {
   memo,
   type ReactNode,
   Suspense,
+  useCallback,
   useContext,
   useMemo,
+  useSyncExternalStore,
 } from "react";
 
 /**
@@ -165,6 +168,62 @@ function Host(props: ViewHostProps) {
   );
 }
 
+/** A view as it is drawn — it suspends until its module comes — and the module it waits for. */
+type LazyView = {
+  View: ComponentType<ViewProps>;
+  module: Promise<{ default: ComponentType<ViewProps> }>;
+};
+
+/**
+ * One per view, not one per opening.
+ *
+ * Context: a new `lazy` always suspends, its module in memory or not, and React holds whatever
+ * comes after a fallback for 300 ms, not to flash one loading state after another. Made each time
+ * a view was opened, it put those 300 ms in front of every record, panel and peek.
+ */
+const lazyViews = new WeakMap<ViewSpec, LazyView>();
+
+function lazyViewOf(spec: ViewSpec): LazyView {
+  const known = lazyViews.get(spec);
+  if (known !== undefined) return known;
+
+  const module = loadView(spec).then((component) => ({ default: component }));
+  const lazyView = { View: lazy(() => module), module };
+  lazyViews.set(spec, lazyView);
+  // A failing module is not kept: opened again, it is asked again.
+  module.catch(() => lazyViews.delete(spec));
+  return lazyView;
+}
+
+/** The modules that came, or failed to. */
+const settled = new WeakSet<Promise<unknown>>();
+
+/**
+ * Draws again the moment `module` settles — the first time a view is opened. What a store says
+ * is drawn before the browser paints; the retry of a `Suspense` is what React holds for 300 ms.
+ */
+function useSettled(module: Promise<unknown> | undefined): void {
+  const subscribe = useCallback(
+    (changed: () => void) => {
+      let listening = true;
+      const settle = () => {
+        if (module !== undefined) settled.add(module);
+        if (listening) changed();
+      };
+      module?.then(settle, settle);
+      return () => {
+        listening = false;
+      };
+    },
+    [module],
+  );
+  useSyncExternalStore(
+    subscribe,
+    () => module !== undefined && settled.has(module),
+    () => false,
+  );
+}
+
 function Body({ resource, registry, api, fallback }: ViewHostProps) {
   const key = formatRef(resource);
   const spec = registry.resolve(resource);
@@ -173,12 +232,10 @@ function Body({ resource, registry, api, fallback }: ViewHostProps) {
   // One object while the view keeps its reference and API: what reads it does not draw again.
   const view = useMemo<ViewProps>(() => ({ resource, api }), [resource, api]);
 
-  const View = useMemo(
-    () => (spec === null ? null : lazy(async () => ({ default: await loadView(spec) }))),
-    [spec],
-  );
+  const lazyView = useMemo(() => (spec === null ? null : lazyViewOf(spec)), [spec]);
+  useSettled(lazyView?.module);
 
-  if (spec === null || View === null) {
+  if (spec === null || lazyView === null) {
     return (
       <Notice
         heading={composerCopy().view.unresolved}
@@ -195,7 +252,7 @@ function Body({ resource, registry, api, fallback }: ViewHostProps) {
         }
       >
         <ViewContext.Provider value={view}>
-          <View key={formatRef(rootRef(resource))} resource={resource} api={api} />
+          <lazyView.View key={formatRef(rootRef(resource))} resource={resource} api={api} />
         </ViewContext.Provider>
       </Suspense>
     </ErrorBoundary>

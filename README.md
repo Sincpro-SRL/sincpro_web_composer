@@ -193,6 +193,9 @@ const registry = createRegistry([
 ]);
 ```
 
+`load` is asked once: from then on, another entry opens in the same frame as the click. A module
+that failed to arrive is asked again the next time it is opened.
+
 Draw the workspace:
 
 ```tsx

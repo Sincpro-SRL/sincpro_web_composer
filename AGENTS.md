@@ -49,6 +49,10 @@ behaviour arrives with its story; a rule of the model, also with a test in `test
 
 - A view is keyed by its reference **without** `params`: a filter does not remount it, so
   state derived from `resource.params` must be read, not copied into `useState`.
+- A view is drawn through ONE `lazy` per `ViewSpec` (`lazyViewOf`), never one made while drawing:
+  a new `lazy` suspends even with its module in memory, and React holds what follows a fallback
+  for 300 ms. It was in front of every record opened (story 19). The first time, the arrival is
+  told by a store (`useSettled`), not left to the retry of the `Suspense`: that is what is held.
 - The API object is rebuilt when a surface's resource changes; a late call from the old one
   (`setTitle`, `setDirty`) is ignored on purpose.
 - `setDirty(false)` BEFORE leaving after a save, or the workspace asks.
