@@ -163,7 +163,8 @@ export type ViewHostProps = {
 function Host(props: ViewHostProps) {
   return (
     <div className="sc-view">
-      <Body {...props} />
+      {/* Another record is another body: a view that did not come is asked for again. */}
+      <Body key={formatRef(rootRef(props.resource))} {...props} />
     </div>
   );
 }
@@ -187,7 +188,10 @@ function lazyViewOf(spec: ViewSpec): LazyView {
   const known = lazyViews.get(spec);
   if (known !== undefined) return known;
 
-  const module = loadView(spec).then((component) => ({ default: component }));
+  // `async`, so a `load` that throws instead of answering fails like one that never came: said
+  // where the view goes, not thrown through whoever draws it.
+  const request = async () => ({ default: await loadView(spec) });
+  const module = request();
   const lazyView = { View: lazy(() => module), module };
   lazyViews.set(spec, lazyView);
   // A failing module is not kept: opened again, it is asked again.
@@ -252,7 +256,7 @@ function Body({ resource, registry, api, fallback }: ViewHostProps) {
         }
       >
         <ViewContext.Provider value={view}>
-          <lazyView.View key={formatRef(rootRef(resource))} resource={resource} api={api} />
+          <lazyView.View resource={resource} api={api} />
         </ViewContext.Provider>
       </Suspense>
     </ErrorBoundary>

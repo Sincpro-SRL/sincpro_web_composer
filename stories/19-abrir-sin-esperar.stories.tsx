@@ -39,13 +39,16 @@ function Pedidos() {
           {`Abrir ${id}`}
         </Button>
       ))}
-      <Button
-        role="secondary"
-        size="sm"
-        onClick={() => api.open(pedido("P-1"), { to: Destination.Peek })}
-      >
-        Mirar P-1
-      </Button>
+      {["P-1", "P-2"].map((id) => (
+        <Button
+          key={id}
+          role="secondary"
+          size="sm"
+          onClick={() => api.open(pedido(id), { to: Destination.Peek })}
+        >
+          {`Mirar ${id}`}
+        </Button>
+      ))}
     </div>
   );
 }
@@ -117,6 +120,40 @@ function SeCorta() {
   const load = useMemo(unreliable, []);
   return <Ventas load={load} />;
 }
+
+/** (Etiquetada `throws`: la primera vez falla a propósito.) */
+export const OtroRegistroVuelveAPedirla: Story = {
+  tags: ["throws"],
+  render: () => <SeCorta />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByRole("button", { name: "Mirar P-1" }));
+    await expect(await canvas.findByText("Esta vista no se pudo dibujar")).toBeVisible();
+
+    // In the same place, without closing it.
+    await userEvent.click(canvas.getByRole("button", { name: "Mirar P-2" }));
+    await expect(await canvas.findByText("Ficha del pedido P-2")).toBeVisible();
+  },
+};
+
+/** One that fails before it answers: not a module that did not come, a mistake in the `load`. */
+const broken = (): Promise<ComponentType<ViewProps>> => {
+  throw new Error("no hay vista de pedidos");
+};
+
+/** (Etiquetada `throws`: falla a propósito.) */
+export const UnaQueFallaAntesDePedirSeDiceEnSuLugar: Story = {
+  tags: ["throws"],
+  render: () => <Ventas load={broken} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const look = await canvas.findByRole("button", { name: "Mirar P-1" });
+    await userEvent.click(look);
+    await expect(await canvas.findByText("Esta vista no se pudo dibujar")).toBeVisible();
+    // The rest of the workspace is still there.
+    await expect(look).toBeVisible();
+  },
+};
 
 /** (Etiquetada `throws`: la primera vez falla a propósito.) */
 export const LoQueNoLlegoSeVuelveAPedir: Story = {
