@@ -1,4 +1,11 @@
 import { type ComposerSkin } from "@sincpro/web-composer";
+import {
+  createRegistry,
+  EMPTY,
+  openPanel,
+  push,
+  Zone,
+} from "@sincpro/web-composer/domain/index";
 import { Peek } from "@sincpro/web-ui";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { AppWindow, ArrowLeft, Eye, PanelRight, Search, X } from "lucide-react";
@@ -53,5 +60,52 @@ export const ConLaPielDeLaApp: Story = {
     await userEvent.keyboard(" ");
     const drawer = await canvas.findByRole("complementary");
     await expect(within(drawer).getByText("vista previa")).toBeInTheDocument();
+  },
+};
+
+/* ── El foco de un campo ───────────────────────────────────────────────── */
+
+/** Un campo enmarcado, como los de cualquier sistema de diseño: el foco lo dice el marco, y el
+ *  `<input>` de adentro dice que no lleva anillo propio. */
+function Buscador() {
+  return (
+    <div className="m-4 flex h-(--size-control-md) w-64 items-center overflow-hidden rounded-control border border-line-strong bg-surface focus-within:border-primary">
+      <input
+        aria-label="Buscar"
+        className="h-full min-w-0 flex-1 bg-transparent px-2 text-meta text-ink outline-0"
+      />
+      <span className="px-2">▾</span>
+    </div>
+  );
+}
+
+const BUSCADOR = createRegistry([
+  { domain: "app", kind: "buscador", title: () => "Buscador", load: async () => Buscador },
+]);
+
+/** El anillo del composer es de lo que dibuja el composer. Lo que dibuja una vista dice su foco
+ *  a su manera: la hoja del composer no le gana a las clases de la app. */
+export const ElFocoDeUnCampoEsDeLaApp: Story = {
+  render: () => (
+    <Demo
+      initial={openPanel(
+        push(EMPTY, { domain: "app", kind: "buscador" }),
+        { domain: "app", kind: "buscador", id: "al-lado" },
+        Zone.Right,
+      )}
+      registry={BUSCADOR}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const [field] = await canvas.findAllByRole("textbox", { name: "Buscar" });
+    await userEvent.click(field!);
+    await expect(field).toHaveFocus();
+    await expect(getComputedStyle(field!).outlineWidth).toBe("0px");
+
+    /* What the composer draws keeps its ring: from the keyboard it has to be seen. */
+    const control = canvasElement.querySelector<HTMLElement>(".sc-frame .sc-control");
+    control!.focus();
+    await expect(getComputedStyle(control!).outlineWidth).toBe("2px");
   },
 };

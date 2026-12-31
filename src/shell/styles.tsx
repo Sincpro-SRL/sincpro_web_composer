@@ -50,7 +50,12 @@ const CSS = `
   font-size: var(--_text);
 }
 .sc-root *, .sc-root *::before, .sc-root *::after { box-sizing: border-box; }
-.sc-root :focus-visible { outline: 2px solid var(--_accent); outline-offset: 1px; }
+/* The ring of the composer's own pieces, named one by one. A rule over everything inside would
+   reach the views too and, being outside every cascade layer, would beat the classes of the
+   application's design system: a framed field got a second ring, cut by its frame. */
+.sc-root :is(.sc-control, .sc-button, .sc-link-name, .sc-peek):focus-visible {
+  outline: 2px solid var(--_accent); outline-offset: 1px;
+}
 /* A modal takes the focus when it opens so that it is announced, not to be pointed at: the
    ring on the whole dialog read as a thick coloured border. The controls inside keep theirs. */
 .sc-root .sc-modal:focus-visible { outline: 0; }
