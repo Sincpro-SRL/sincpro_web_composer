@@ -235,6 +235,27 @@ export function createRegistry(specs: readonly ViewSpec[]): Registry {
   };
 }
 
+/** Milliseconds before a view that did not come is asked for again, each time. */
+const ASKED_AGAIN_AFTER = [1_000, 3_000, 6_000];
+
+/** What a browser —Chrome, Firefox, Safari— and a bundler say of a file that did not COME. One that
+ *  came and broke says something else, and asking again does not mend it. */
+const DID_NOT_COME = /dynamically imported module|module script failed|load(?:ing)? chunk/i;
+
+/** The view's code, asked for again while the signal is gone: a blink of a second was a notice
+ *  that the view could not be drawn. */
+async function brought(spec: ViewSpec): Promise<ComponentType<ViewProps>> {
+  for (const wait of ASKED_AGAIN_AFTER) {
+    try {
+      return await spec.load();
+    } catch (error) {
+      if (!DID_NOT_COME.test(String(error))) throw error;
+      await new Promise((done) => setTimeout(done, wait));
+    }
+  }
+  return spec.load();
+}
+
 /**
  * Cache against the `ViewSpec` object, not `domain:kind`. With a string key,
  * two registries declaring the same pair — which `createRegistry` promises to
@@ -248,7 +269,7 @@ export function loadView(spec: ViewSpec): Promise<ComponentType<ViewProps>> {
   const cached = modules.get(spec);
   if (cached !== undefined) return cached;
 
-  const loading = spec.load();
+  const loading = brought(spec);
   modules.set(spec, loading);
   loading.catch(() => modules.delete(spec));
   return loading;

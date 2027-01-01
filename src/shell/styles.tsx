@@ -145,12 +145,13 @@ const CSS = `
 .sc-grip[data-grip="se"] { right: 0; bottom: 0; width: 16px; height: 16px; cursor: se-resize; }
 
 .sc-drops { position: absolute; inset: 0; pointer-events: none; }
+/* Out of sight until a view is dragged: high contrast paints a transparent border too. */
 .sc-drop {
   position: absolute; z-index: 30; display: flex; align-items: center; justify-content: center;
-  border: 2px dashed transparent; border-radius: var(--_radius); pointer-events: none;
-  color: var(--_accent); font-size: var(--_text-small); font-weight: 500;
+  visibility: hidden; border: 2px dashed transparent; border-radius: var(--_radius);
+  pointer-events: none; color: var(--_accent); font-size: var(--_text-small); font-weight: 500;
 }
-.sc-drop[data-armed] { pointer-events: auto; }
+.sc-drop[data-armed] { visibility: visible; pointer-events: auto; }
 .sc-drop[data-over] { border-color: var(--_accent); background: var(--_tint); }
 
 .sc-overlay { position: absolute; z-index: 40; pointer-events: none; }
