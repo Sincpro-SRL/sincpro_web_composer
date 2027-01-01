@@ -121,7 +121,8 @@ const arrastrar = (el: Element, type: string, data: DataTransfer) =>
   );
 
 /** Montado, arrastrar ya está: el detalle del asiento, acoplado a la derecha, se lleva al borde
- *  izquierdo por su título. */
+ *  izquierdo por su título. Los lugares donde soltar solo están mientras se arrastra: el alto
+ *  contraste de Windows pinta hasta un borde transparente, y quedaban sobre cada página. */
 export const ArrastrarSeCargaEnElNavegador: Story = {
   render: () => <Demo initial={auditoria()} />,
   play: async ({ canvasElement }) => {
@@ -136,10 +137,12 @@ export const ArrastrarSeCargaEnElNavegador: Story = {
     const mitad = espacio.left + espacio.width / 2;
     await waitFor(() => expect(panel.getBoundingClientRect().left).toBeGreaterThan(mitad));
     await waitFor(() => expect(titulo).toHaveAttribute("draggable", "true"));
+    await expect(izquierda).not.toBeVisible();
 
     const datos = new DataTransfer();
     arrastrar(titulo, "dragstart", datos);
     await waitFor(() => expect(izquierda).toHaveAttribute("data-armed"));
+    await expect(izquierda).toBeVisible();
     arrastrar(izquierda, "dragenter", datos);
     arrastrar(izquierda, "dragover", datos);
     await waitFor(() => expect(izquierda).toHaveAttribute("data-over"));
